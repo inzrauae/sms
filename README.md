@@ -77,6 +77,23 @@ Open **http://localhost:8000** in your browser.
 
 ---
 
+## SEO & Answer-Engine (GEO) Setup
+
+The public pages target **bulk SMS Sri Lanka** (primary) and **cheap SMS API** (secondary):
+
+| URL | Purpose |
+|---|---|
+| `/` | Bulk SMS landing page (title, H1, FAQ, `Organization`/`Service`/`FAQPage` JSON-LD) |
+| `/pricing` | Rate card, cost tables, "how to compare SMS API prices" (`BreadcrumbList` + `FAQPage`) |
+| `/docs` | API reference (`TechArticle` + `HowTo`) |
+| `/sitemap.xml`, `/robots.txt`, `/llms.txt` | Generated per request, so they always use the current domain and rate |
+
+Where things live:
+- **Facts** (rate, brand, bonus, sender fee) come from `Settings::portal()`: the admin-console value wins over `config/portal.php`, so a rate change updates the page, its structured data and `llms.txt` together. If the settings table cannot be read, the config defaults are used instead of a 500.
+- **FAQ copy and JSON-LD** are written once in `App\Services\SiteContent` and rendered three ways: visible FAQ, `FAQPage` schema and `llms.txt`. Edit answers there, not in the Blade views.
+- **Segment limits** (160/153, 70/67) are read from `Sms::LIMITS`, the same table billing uses, so the pricing page cannot misquote a price.
+- `public/images/og-cover.png` is the 1200x630 social/AI preview image. It is deliberately brand-neutral because the portal is white-label.
+- The sign-in page is `noindex` and not in the sitemap; register is indexable.
 ## Background Services & Scheduler
 
 To keep delivery receipts updated from the gateway in the background, run the Laravel scheduler:

@@ -4,109 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
+@use('App\Services\SiteContent')
+@php $rate = SiteContent::rs($p['rate']); @endphp
 <x-seo
-  title="SMS Gateway Sri Lanka — Bulk SMS & OTP API | {{ config('portal.brand_name') }}"
-  description="{{ config('portal.brand_name') }} is a bulk SMS gateway in Sri Lanka, delivering SMS and OTPs directly to Dialog, Mobitel, Hutch and Airtel. Rs {{ config('portal.default_rate') }} per segment, {{ config('portal.signup_bonus') }} free credits, REST API included."
-  keywords="sms gateway sri lanka, bulk sms sri lanka, sms api sri lanka, otp sms sri lanka, sms gateway, dialog sms gateway, mobitel sms gateway"
+  title="Bulk SMS Sri Lanka — Send SMS & OTPs from {{ $rate }} | {{ $p['brand'] }}"
+  description="Bulk SMS in Sri Lanka from {{ $rate }} per message. A cheap SMS API for OTPs and campaigns to Dialog, Mobitel, Hutch and Airtel. No monthly fee, {{ $p['bonus'] }} free credits."
+  keywords="bulk sms sri lanka, bulk sms, cheap sms api sri lanka, cheapest sms api, sms api sri lanka, bulk sms price sri lanka, sms gateway sri lanka, otp sms sri lanka"
   region="LK"
+  :site-name="$p['brand']"
 />
 <link rel="stylesheet" href="{{ asset('css/base.css') }}">
 <link rel="stylesheet" href="{{ asset('css/site.css') }}">
 <link rel="stylesheet" href="{{ asset('css/home-gold.css') }}">
-<script type="application/ld+json">
-{
-  "@@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "name": "{{ config('portal.brand_name') }}",
-      "url": "{{ url('/') }}",
-      "email": "{{ config('portal.support_email') }}",
-      "address": { "@type": "PostalAddress", "addressCountry": "LK" },
-      "areaServed": { "@type": "Country", "name": "Sri Lanka" },
-      "knowsAbout": ["SMS gateway", "Bulk SMS", "OTP delivery", "SMS API", "Sinhala SMS", "Tamil SMS"]
-    },
-    {
-      "@type": "WebSite",
-      "name": "{{ config('portal.brand_name') }}",
-      "url": "{{ url('/') }}"
-    },
-    {
-      "@type": "Service",
-      "name": "SMS gateway Sri Lanka — bulk SMS and OTP delivery",
-      "url": "{{ url('/') }}",
-      "provider": { "@type": "Organization", "name": "{{ config('portal.brand_name') }}" },
-      "areaServed": { "@type": "Country", "name": "Sri Lanka" },
-      "serviceType": "SMS gateway API",
-      "keywords": "sms gateway sri lanka, bulk sms sri lanka, otp sms sri lanka",
-      "offers": {
-        "@type": "Offer",
-        "priceCurrency": "{{ config('portal.currency') }}",
-        "price": "{{ config('portal.default_rate') }}",
-        "unitText": "per SMS segment"
-      }
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is the best SMS gateway in Sri Lanka?",
-          "acceptedAnswer": { "@type": "Answer", "text": "It depends on what you send, but look for direct routes to Dialog, Mobitel, Hutch and Airtel, honest Sinhala and Tamil pricing, and a transparent per-segment cost. {{ config('portal.brand_name') }} delivers directly to all four Sri Lankan networks at a flat Rs {{ config('portal.default_rate') }} per segment with no monthly minimum." }
-        },
-        {
-          "@type": "Question",
-          "name": "Is there an SMS gateway API for Sri Lanka?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. {{ config('portal.brand_name') }} is a REST API for Sri Lanka: Bearer token auth, JSON in and out, with endpoints to send SMS, cost a message before sending, message a saved contact group, and check delivery status." }
-        },
-        {
-          "@type": "Question",
-          "name": "How much does an SMS cost?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Rs {{ config('portal.default_rate') }} per segment, flat rate, pay as you go. No plans and no monthly minimum, and the same price on Dialog, Mobitel, Hutch and Airtel." }
-        },
-        {
-          "@type": "Question",
-          "name": "Do you support Sinhala and Tamil messages?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Unicode messages such as Sinhala or Tamil fit 70 characters in a single segment and 67 in each segment after that, instead of the 160 a Latin (GSM-7) message gets." }
-        },
-        {
-          "@type": "Question",
-          "name": "How many free credits do I get when I sign up?",
-          "acceptedAnswer": { "@type": "Answer", "text": "{{ config('portal.signup_bonus') }} free credits, enough to send a real test message to your own phone and see the delivery receipt come back." }
-        },
-        {
-          "@type": "Question",
-          "name": "Which networks do you deliver to?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Dialog, Mobitel, Hutch and Airtel, reached directly rather than through a shared shortcode." }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I send an SMS from my own system?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Generate an API token in the dashboard, then send a POST request to /api/v3/sms/send with a recipient, an approved sender name and a message. Full details are in the API reference." }
-        }
-      ]
-    }
-  ]
-}
-</script>
+<x-json-ld :data="$schema" />
 </head>
 <body class="home-gold">
 
-<header class="masthead">
-  <div class="shell">
-    <a class="wordmark" href="/">
-      <span class="glyph" aria-hidden="true">eS</span>
-      <span data-brand>{{ config('portal.brand_name') }}</span>
-    </a>
-    <nav>
-      <a href="#rates" class="hide-sm">Rates</a>
-      <a href="#developers" class="hide-sm">Developers</a>
-      <a href="#faq" class="hide-sm">FAQ</a>
-      <a href="/login">Sign in</a>
-      <a href="/register" class="btn btn-sm">Create account</a>
-    </nav>
-  </div>
-</header>
+<x-site-header :brand="$p['brand']" />
 
 <main>
   <section class="hero">
@@ -119,20 +33,21 @@
     </div>
     <div class="shell">
       <div>
-        <h1>Sri Lanka's SMS gateway, costed before you send.</h1>
+        <h1>Bulk SMS in Sri Lanka, costed before you send.</h1>
         <p class="lede">
-          Bulk SMS, OTPs and scheduled campaigns to Dialog, Mobitel, Hutch and Airtel —
-          direct routes, not a shared aggregator. You see the segment count and the rupee
-          cost while you type, and a delivery receipt for every number afterwards.
+          {{ $p['brand'] }} is a bulk SMS service and cheap SMS API for Sri Lanka. Send campaigns,
+          OTPs and alerts to Dialog, Mobitel, Hutch and Airtel for a flat {{ $rate }} per SMS
+          segment, with no monthly fee. You see the segment count and the rupee cost while you
+          type, and get a delivery receipt for every number.
         </p>
         <div class="actions">
-          <a class="btn" href="/register">Create an account</a>
-          <a class="btn btn-line" href="#developers">Read the API</a>
+          <a class="btn" href="/register">Create a free account</a>
+          <a class="btn btn-line" href="/pricing">See bulk SMS pricing</a>
         </div>
 
         <div class="assurances">
-          <div><b>10</b>free credits when you sign up</div>
-          <div><b>4</b>networks reached directly</div>
+          <div><b>{{ $p['bonus'] }}</b>free credits when you sign up</div>
+          <div><b>4</b>networks: Dialog, Mobitel, Hutch, Airtel</div>
           <div><b>160</b>characters per credit</div>
         </div>
       </div>
@@ -149,7 +64,7 @@
           <dl class="readout">
             <div><dt>Characters</dt><dd id="demo-chars">0</dd></div>
             <div><dt>Credits each</dt><dd id="demo-segments">0</dd></div>
-            <div><dt>Cost at Rs 0.99</dt><dd id="demo-cost">Rs 0.00</dd></div>
+            <div><dt>Cost at {{ $rate }}</dt><dd id="demo-cost">Rs 0.00</dd></div>
           </dl>
           <div class="segment-bar" id="demo-segbar" role="img" aria-label="Segment usage"></div>
           <p class="note" id="demo-note">A credit covers 160 GSM characters. Longer messages split into segments and bill per segment.</p>
@@ -158,7 +73,7 @@
         <div class="price-card price-card-hero">
           <div class="price-card-figure">
             <span class="price-card-currency">Rs</span>
-            <span class="price-card-amount">0.99</span>
+            <span class="price-card-amount">{{ number_format($p['rate'], 2) }}</span>
             <span class="price-card-unit">/ SMS segment</span>
           </div>
         </div>
@@ -200,7 +115,7 @@
         </div>
         <div>
           <h3>Priced in rupees, one flat rate</h3>
-          <p>Rs 0.99 a segment, whether you send ten messages or ten thousand. No USD billing, no volume tiers to negotiate.</p>
+          <p>{{ $rate }} a segment, whether you send ten messages or ten thousand. No USD billing, no volume tiers to negotiate.</p>
         </div>
       </div>
 
@@ -305,26 +220,51 @@
 
   <section class="band alt" id="rates">
     <div class="shell">
-      <h2>One flat rate. Pay as you go.</h2>
+      <h2>Cheap bulk SMS pricing: one flat rate</h2>
       <p class="sub">
-        No plans, no monthly minimums, no volume tiers to negotiate. One credit sends
-        one segment, and every segment costs the same, however many you send.
+        Bulk SMS in Sri Lanka costs {{ $rate }} per segment here. No plans, no monthly
+        minimums, no volume tiers to negotiate. One credit sends one segment, and every
+        segment costs the same, however many you send.
       </p>
 
       <div class="price-card">
         <div class="price-card-figure">
           <span class="price-card-currency">Rs</span>
-          <span class="price-card-amount">0.99</span>
+          <span class="price-card-amount">{{ number_format($p['rate'], 2) }}</span>
           <span class="price-card-unit">/ SMS segment</span>
         </div>
         <ul class="price-card-list">
           <li>Buy credits whenever you like — they never expire</li>
           <li>The same rate on Dialog, Mobitel, Hutch and Airtel</li>
           <li>No setup fee, no monthly commitment</li>
-          <li>10 free credits the moment you sign up</li>
+          <li>{{ $p['bonus'] }} free credits the moment you sign up</li>
         </ul>
         <a class="btn btn-block" href="/register">Create an account</a>
       </div>
+
+      <h3 class="table-title">What bulk SMS costs in Sri Lanka</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption class="sr-only">Cost of bulk SMS by number of recipients, at {{ $rate }} per segment</caption>
+          <thead>
+            <tr><th scope="col">Recipients</th><th scope="col">1 segment (up to 160 characters)</th><th scope="col">2 segments (up to 306 characters)</th></tr>
+          </thead>
+          <tbody>
+            @foreach ([1000, 10000, 100000] as $n)
+            <tr>
+              <th scope="row">{{ number_format($n) }} messages</th>
+              <td>{{ SiteContent::rs($p['rate'] * $n) }}</td>
+              <td>{{ SiteContent::rs($p['rate'] * $n * 2) }}</td>
+            </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+      <p class="sub table-note">
+        Sinhala and Tamil messages fit 70 characters per segment. See the full
+        <a href="/pricing">bulk SMS pricing</a> and how to
+        <a href="/pricing#compare">compare SMS API prices</a>.
+      </p>
     </div>
   </section>
 
@@ -346,7 +286,7 @@
           </ul>
         </div>
         <pre class="code"><code><span class="c"># Send a message</span>
-curl -X POST https://esms.lk/api/v3/sms/send \
+curl -X POST {{ url('/api/v3/sms/send') }} \
   -H <span class="s">'Authorization: Bearer 12|your-token-here'</span> \
   -H <span class="s">'Content-Type: application/json'</span> \
   -H <span class="s">'Accept: application/json'</span> \
@@ -376,82 +316,31 @@ curl -X POST https://esms.lk/api/v3/sms/send \
     <div class="shell">
       <h2>Frequently asked questions</h2>
       <div class="faq-list">
+        @foreach ($faqs as $faq)
         <details>
-          <summary>What is the best SMS gateway in Sri Lanka?</summary>
-          <p>It depends on what you send, but look for direct routes to Dialog, Mobitel, Hutch and Airtel, honest Sinhala and Tamil pricing, and a transparent per-segment cost. e-SMS delivers directly to all four Sri Lankan networks at a flat Rs 0.99 per segment with no monthly minimum.</p>
+          <summary>{{ $faq['q'] }}</summary>
+          <p>{{ $faq['a'] }}@isset($faq['more']) <a href="{{ $faq['more'][0] }}">{{ $faq['more'][1] }}</a>.@endisset</p>
         </details>
-        <details>
-          <summary>Is there an SMS gateway API for Sri Lanka?</summary>
-          <p>Yes. e-SMS is a REST API for Sri Lanka: Bearer token auth, JSON in and out, with endpoints to send SMS, cost a message before sending, message a saved contact group, and check delivery status. See the <a href="/docs">API reference</a>.</p>
-        </details>
-        <details>
-          <summary>How much does an SMS cost?</summary>
-          <p>Rs 0.99 per segment, flat rate, pay as you go. No plans and no monthly minimum, and the same price on Dialog, Mobitel, Hutch and Airtel.</p>
-        </details>
-        <details>
-          <summary>Do you support Sinhala and Tamil messages?</summary>
-          <p>Yes. Unicode messages such as Sinhala or Tamil fit 70 characters in a single segment and 67 in each segment after that, instead of the 160 a Latin (GSM-7) message gets.</p>
-        </details>
-        <details>
-          <summary>How many free credits do I get when I sign up?</summary>
-          <p>10 free credits, enough to send a real test message to your own phone and see the delivery receipt come back.</p>
-        </details>
-        <details>
-          <summary>Which networks do you deliver to?</summary>
-          <p>Dialog, Mobitel, Hutch and Airtel, reached directly rather than through a shared shortcode.</p>
-        </details>
-        <details>
-          <summary>How do I send an SMS from my own system?</summary>
-          <p>Generate an API token in the dashboard, then send a POST request to <code>/api/v3/sms/send</code> with a recipient, an approved sender name and a message. Full details are in the <a href="/docs">API reference</a>.</p>
-        </details>
+        @endforeach
       </div>
     </div>
   </section>
 
   <section class="closer">
     <div class="shell">
-      <h2>Start with 10 free credits</h2>
+      <h2>Start with {{ $p['bonus'] }} free credits</h2>
       <p>No card needed. Add a sender name, send a test message to your own phone, and see the receipt come back.</p>
       <a class="btn" href="/register">Create an account</a>
     </div>
   </section>
 </main>
 
-<footer class="foot">
-  <div class="shell foot-grid">
-    <div class="foot-brand">
-      <strong data-brand>{{ config('portal.brand_name') }}</strong>
-      <p>Bulk SMS, OTPs and scheduled campaigns — delivered directly to Dialog, Mobitel, Hutch and Airtel, with a receipt for every number.</p>
-      <a href="mailto:{{ config('portal.support_email') }}">{{ config('portal.support_email') }}</a>
-    </div>
-    <div class="foot-col">
-      <h3>Product</h3>
-      <a href="/#what">What you get</a>
-      <a href="/#journey">How it works</a>
-      <a href="/#rates">Rates</a>
-    </div>
-    <div class="foot-col">
-      <h3>Developers</h3>
-      <a href="/docs">API reference</a>
-      <a href="/register">Create account</a>
-      <a href="/login">Sign in</a>
-    </div>
-    <div class="foot-col">
-      <h3>Company</h3>
-      <a href="mailto:{{ config('portal.support_email') }}">Support</a>
-      <a href="/dashboard">Dashboard</a>
-    </div>
-  </div>
-  <div class="shell foot-bottom">
-    <span>&copy; <span id="year">{{ date('Y') }}</span> <span data-brand>{{ config('portal.brand_name') }}</span>. Delivered over the Text.lk gateway.</span>
-    <span>Dialog &middot; Mobitel &middot; Hutch &middot; Airtel</span>
-  </div>
-</footer>
+<x-site-footer :brand="$p['brand']" :email="$p['email']" />
 
 <script src="{{ asset('js/segments.js') }}"></script>
 <script>
 (function () {
-  var RATE = 0.99;
+  var RATE = {{ (float) $p['rate'] }};
   var input = document.getElementById('demo-text');
   var chars = document.getElementById('demo-chars');
   var segs = document.getElementById('demo-segments');

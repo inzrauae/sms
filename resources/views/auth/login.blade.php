@@ -6,10 +6,12 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 @php $isRegister = request()->is('register'); @endphp
 <x-seo
-  :title="($isRegister ? 'Create your account' : 'Sign in') . ' — ' . config('portal.brand_name')"
+  :title="($isRegister ? 'Create a free bulk SMS account' : 'Sign in') . ' — ' . $p['brand']"
   :description="$isRegister
-      ? 'Create a free ' . config('portal.brand_name') . ' account and get ' . config('portal.signup_bonus') . ' free SMS credits. No card needed.'
-      : 'Sign in to your ' . config('portal.brand_name') . ' dashboard to send SMS, manage sender names, contact groups and API tokens.'"
+      ? 'Create a free ' . $p['brand'] . ' account and get ' . $p['bonus'] . ' free credits to send bulk SMS in Sri Lanka. No card needed.'
+      : 'Sign in to your ' . $p['brand'] . ' dashboard to send SMS, manage sender names, contact groups and API tokens.'"
+  :robots="$isRegister ? null : 'noindex, follow'"
+  :site-name="$p['brand']"
 />
 <link rel="stylesheet" href="{{ asset('css/base.css') }}">
 <link rel="stylesheet" href="{{ asset('css/site.css') }}">
@@ -30,11 +32,11 @@
   <aside class="auth-aside">
     <a class="wordmark" href="/" style="color:#fff">
       <span class="glyph" style="background:#2563eb">eS</span>
-      <span data-brand>{{ config('portal.brand_name') }}</span>
+      <span data-brand>{{ $p['brand'] }}</span>
     </a>
 
     <div>
-      <h2>Ten credits are waiting on your account.</h2>
+      <h2>{{ $p['bonus'] }} credits are waiting on your account.</h2>
       <p>Enough to send a test message to your own phone and watch the receipt come back.</p>
 
       <div class="receipt">

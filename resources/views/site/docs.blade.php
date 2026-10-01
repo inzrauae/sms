@@ -5,44 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <x-seo
-  title="SMS Gateway API Reference — Sri Lanka | {{ config('portal.brand_name') }}"
-  description="REST API reference for the {{ config('portal.brand_name') }} SMS gateway in Sri Lanka: send SMS, cost a message before sending, message contact groups, check delivery status and read your credit balance. Bearer token auth, JSON in, JSON out."
-  keywords="sms gateway api sri lanka, sms api sri lanka, bulk sms api, sms gateway documentation"
+  title="Bulk SMS API Reference — Sri Lanka | {{ $p['brand'] }}"
+  description="REST API for sending bulk SMS in Sri Lanka: send SMS, cost a message before sending, message contact groups and check delivery status. Bearer token, JSON."
+  keywords="bulk sms api sri lanka, sms api sri lanka, cheap sms api, sms gateway api sri lanka, send sms api, sms api documentation"
   region="LK"
   type="article"
+  :site-name="$p['brand']"
 />
 <link rel="stylesheet" href="{{ asset('css/base.css') }}">
 <link rel="stylesheet" href="{{ asset('css/site.css') }}">
-<script type="application/ld+json">
-{
-  "@@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ url('/') }}" },
-        { "@type": "ListItem", "position": 2, "name": "API reference", "item": "{{ url('/docs') }}" }
-      ]
-    },
-    {
-      "@type": "TechArticle",
-      "headline": "SMS gateway API reference — {{ config('portal.brand_name') }}",
-      "url": "{{ url('/docs') }}",
-      "about": "SMS gateway REST API for Sri Lanka",
-      "author": { "@type": "Organization", "name": "{{ config('portal.brand_name') }}" }
-    },
-    {
-      "@type": "HowTo",
-      "name": "Send an SMS via the {{ config('portal.brand_name') }} API",
-      "step": [
-        { "@type": "HowToStep", "name": "Generate a token", "text": "Generate an API token in the dashboard under API tokens." },
-        { "@type": "HowToStep", "name": "Send the request", "text": "POST to /api/v3/sms/send with a Bearer token, a recipient, an approved sender_id and a message." },
-        { "@type": "HowToStep", "name": "Read the result", "text": "The response returns the message uid, segment count, credits charged and queued status. A delivery receipt follows once the network confirms." }
-      ]
-    }
-  ]
-}
-</script>
+<x-json-ld :data="$schema" />
 <style>
   .doc { max-width: 780px; margin: 0 auto; padding: 48px 24px 80px; }
   .doc h2 { margin-top: 46px; padding-top: 22px; border-top: 1px solid var(--line); }
@@ -66,15 +38,16 @@
 
 <header class="masthead">
   <div class="shell">
-    <a class="wordmark" href="/"><span class="glyph">eS</span><span data-brand>{{ config('portal.brand_name') }}</span></a>
-    <nav><a href="/">Home</a><a href="/dashboard" class="btn btn-sm">Dashboard</a></nav>
+    <a class="wordmark" href="/"><span class="glyph">eS</span><span data-brand>{{ $p['brand'] }}</span></a>
+    <nav aria-label="Main"><a href="/">Home</a><a href="/pricing">Pricing</a><a href="/dashboard" class="btn btn-sm">Dashboard</a></nav>
   </div>
 </header>
 
 <main class="doc">
-  <h1>SMS gateway API reference</h1>
+  <h1>Bulk SMS API reference for Sri Lanka</h1>
   <p>
-    The REST API behind this SMS gateway for Sri Lanka. JSON in, JSON out, over HTTPS.
+    The REST API for sending bulk SMS in Sri Lanka with {{ $p['brand'] }}. JSON in, JSON out, over HTTPS,
+    at a flat {{ App\Services\SiteContent::rs($p['rate']) }} per SMS segment (see <a href="/pricing">pricing</a>).
     Every request carries an API token you generate in the dashboard under API tokens.
   </p>
 
@@ -208,36 +181,7 @@ Accept: application/json</div>
   </table>
 </main>
 
-<footer class="foot">
-  <div class="shell foot-grid">
-    <div class="foot-brand">
-      <strong data-brand>{{ config('portal.brand_name') }}</strong>
-      <p>Bulk SMS, OTPs and scheduled campaigns — delivered directly to Dialog, Mobitel, Hutch and Airtel, with a receipt for every number.</p>
-      <a href="mailto:{{ config('portal.support_email') }}">{{ config('portal.support_email') }}</a>
-    </div>
-    <div class="foot-col">
-      <h3>Product</h3>
-      <a href="/#what">What you get</a>
-      <a href="/#journey">How it works</a>
-      <a href="/#rates">Rates</a>
-    </div>
-    <div class="foot-col">
-      <h3>Developers</h3>
-      <a href="/docs">API reference</a>
-      <a href="/register">Create account</a>
-      <a href="/login">Sign in</a>
-    </div>
-    <div class="foot-col">
-      <h3>Company</h3>
-      <a href="mailto:{{ config('portal.support_email') }}">Support</a>
-      <a href="/dashboard">Dashboard</a>
-    </div>
-  </div>
-  <div class="shell foot-bottom">
-    <span>&copy; <span id="year">{{ date('Y') }}</span> <span data-brand>{{ config('portal.brand_name') }}</span>. Delivered over the Text.lk gateway.</span>
-    <span>Dialog &middot; Mobitel &middot; Hutch &middot; Airtel</span>
-  </div>
-</footer>
+<x-site-footer :brand="$p['brand']" :email="$p['email']" />
 
 <script>
 fetch('/config').then(function (r) { return r.json(); }).then(function (payload) {
