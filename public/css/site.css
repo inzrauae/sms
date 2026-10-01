@@ -564,3 +564,33 @@
 .faq-list summary::after { content: '+'; float: right; color: var(--muted); }
 .faq-list details[open] summary::after { content: '\2212'; }
 .faq-list details p { margin-top: 10px; color: var(--muted); font-size: 0.94rem; }
+
+/* Pricing page: page head and data tables ------------------------------ */
+.page-head { padding: 64px 0 52px; background: var(--paper); }
+.page-head .crumbs { font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; }
+.page-head .crumbs a { color: var(--muted); }
+.page-head h1 { max-width: 20ch; }
+.page-head .lede { margin-top: 16px; max-width: 62ch; color: var(--ink-soft); font-size: 1.06rem; }
+.page-head .lede strong { color: var(--ink); font-weight: 600; }
+.page-head .actions { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+.table-title { margin-top: 40px; }
+.table-note { margin-top: 14px; }
+.table-note a { color: var(--jade); }
+.table-wrap {
+  margin-top: 26px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+}
+.data-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.95rem; }
+.data-table th, .data-table td {
+  padding: 13px 18px;
+  text-align: left;
+  border-bottom: 1px solid var(--line-soft);
+}
+.data-table thead th { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.data-table tbody th { font-weight: 500; color: var(--ink); }
+.data-table tbody td { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.data-table tbody tr:last-child > * { border-bottom: 0; }

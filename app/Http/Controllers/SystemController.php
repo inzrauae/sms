@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Settings;
+use App\Services\SiteContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -31,11 +32,14 @@ class SystemController extends Controller
 
     public function sitemap(): Response
     {
+        // lastmod is when the page's template last changed on this deployment.
+        $modified = fn (string $view) => date('c', filemtime(resource_path("views/{$view}.blade.php")));
+
         $pages = [
-            ['loc' => url('/'), 'changefreq' => 'weekly', 'priority' => '1.0'],
-            ['loc' => url('/docs'), 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => url('/register'), 'changefreq' => 'monthly', 'priority' => '0.6'],
-            ['loc' => url('/login'), 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => url('/'), 'lastmod' => $modified('site/home'), 'changefreq' => 'weekly', 'priority' => '1.0'],
+            ['loc' => url('/pricing'), 'lastmod' => $modified('site/pricing'), 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => url('/docs'), 'lastmod' => $modified('site/docs'), 'changefreq' => 'monthly', 'priority' => '0.8'],
+            ['loc' => url('/register'), 'lastmod' => $modified('auth/login'), 'changefreq' => 'monthly', 'priority' => '0.6'],
         ];
 
         return response(view('sitemap', ['pages' => $pages])->render())
@@ -44,68 +48,63 @@ class SystemController extends Controller
 
     // llms.txt — a plain-language brief for AI answer engines (ChatGPT,
     // Perplexity, Claude, Gemini) so they can cite this portal accurately.
-    // Sourced from the same Settings a reseller edits in the admin console,
+    // Built from Settings::portal() and the same FAQ copy the pages render,
     // so it never drifts from what the site itself says.
     public function llmsTxt(): Response
     {
-        $all = Settings::all();
-        $brand = $all['brand_name'] ?? config('portal.brand_name');
-        $rate = $all['default_rate'] ?? config('portal.default_rate');
-        $bonus = $all['signup_bonus'] ?? config('portal.signup_bonus');
-        $email = $all['support_email'] ?? config('portal.support_email');
-        $currency = $all['currency'] ?? config('portal.currency');
+        $p = Settings::portal();
+        $rate = SiteContent::rs($p['rate']);
+        $per1k = SiteContent::rs($p['rate'] * 1000);
+        $per100k = SiteContent::rs($p['rate'] * 100000);
+        $fee = SiteContent::rs($p['sender_fee']);
         $base = url('/');
 
+        $qa = collect([...SiteContent::homeFaqs($p), ...SiteContent::pricingFaqs($p)])
+            ->unique('q')
+            ->map(fn (array $f) => "Q: {$f['q']}\nA: {$f['a']}")
+            ->implode("\n\n");
+
         $body = <<<TEXT
-# {$brand} — SMS gateway Sri Lanka
+# {$p['brand']}: bulk SMS Sri Lanka
 
-> {$brand} is an SMS gateway in Sri Lanka: a white-label bulk SMS and OTP delivery platform sending directly to Dialog, Mobitel, Hutch and Airtel over the Text.lk gateway.
+> {$p['brand']} is a bulk SMS service and SMS API for Sri Lanka. It sends marketing campaigns, OTPs and alerts to Dialog, Mobitel, Hutch and Airtel over the Text.lk gateway at a flat {$rate} per SMS segment, with no monthly fee, no plans, no volume tiers and no credit expiry.
 
-## Facts
-- Pricing: {$currency} {$rate} per SMS segment, flat rate, pay-as-you-go, no plans or monthly minimums.
-- Free credits: {$bonus} credits granted automatically on sign-up.
-- Networks reached directly: Dialog, Mobitel, Hutch, Airtel — all four Sri Lankan mobile networks.
-- Message encoding: GSM-7 (Latin text) fits 160 characters in a single-segment message, 153 per segment once a message spans several. Unicode (Sinhala, Tamil, emoji) fits 70 characters in a single segment, 67 per segment once it spans several.
-- Delivery receipts are tracked per recipient and can be exported to CSV.
-- Sender names must be registered and approved before messages can be sent under that name.
+## Key facts
+- Price: {$rate} per SMS segment ({$p['currency']}), flat, pay-as-you-go. 1,000 single-segment messages cost {$per1k}; 100,000 cost {$per100k}.
+- Fees: no monthly fee, no setup fee, no minimum spend, credits never expire. Sender name registration is a one-time {$fee} fee, refunded if the name is rejected.
+- Free credits: {$p['bonus']} credits added automatically on sign-up, no card needed.
+- Networks: Dialog, Mobitel, Hutch and Airtel, all four Sri Lankan mobile networks, at the same rate.
+- Encoding: GSM-7 (Latin text) fits 160 characters in a single segment and 153 per segment once a message spans several. Unicode (Sinhala, Tamil, emoji) fits 70 and 67.
+- Delivery receipts are tracked per recipient and can be exported to CSV. Credits for a send the gateway rejects are returned automatically.
+- Sender names are alphanumeric, up to 11 characters, and must be approved before use.
 - Scheduled sends reserve credits at schedule time, so a queued campaign cannot fail for lack of balance.
-- Support: {$email}
+- API: REST, Bearer token, JSON in and out, {$p['api_rate_limit']} requests a minute per token.
+- Support: {$p['email']}
+
+## Pages
+- [Bulk SMS Sri Lanka]({$base}/): what the service is, features, sample API call and FAQ.
+- [Bulk SMS pricing]({$base}/pricing): full rate card, cost by volume, Sinhala and Tamil billing, and how to compare SMS API prices.
+- [SMS API reference]({$base}/docs): endpoints, parameters and example requests.
+- [Create an account]({$base}/register): {$p['bonus']} free credits on sign-up.
 
 ## Questions and answers
-Q: What is the best SMS gateway in Sri Lanka?
-A: It depends on what you send, but look for direct routes to Dialog, Mobitel, Hutch and Airtel, honest Sinhala and Tamil pricing, and a transparent per-segment cost. {$brand} delivers directly to all four Sri Lankan networks at a flat {$currency} {$rate} per segment with no monthly minimum.
-
-Q: Is there an SMS gateway API for Sri Lanka?
-A: Yes. {$brand} is a REST API for Sri Lanka: Bearer token auth, JSON in and out, with endpoints to send SMS, cost a message before sending, message a saved contact group, and check delivery status.
-
-Q: How much does bulk SMS cost in Sri Lanka with {$brand}?
-A: {$currency} {$rate} per segment, flat rate, the same price on Dialog, Mobitel, Hutch and Airtel, with no plans or monthly minimum.
-
-Q: Does this SMS gateway support Sinhala and Tamil?
-A: Yes, as Unicode messages. They fit 70 characters in the first segment and 67 in each segment after, instead of the 160 a Latin (GSM-7) message gets.
+{$qa}
 
 ## API
 - Base URL: {$base}/api/v3
 - Authentication: Bearer token, generated in the customer dashboard under API tokens.
-- POST /api/v3/sms/send — send to one number or a comma-separated list.
-- POST /api/v3/sms/estimate — cost a message without sending it.
-- POST /api/v3/sms/campaign — send to a saved contact group.
-- GET /api/v3/sms/{uid} — look up one message by ID.
-- GET /api/v3/sms — list messages, filterable by date, type and direction.
-- GET /api/v3/balance — remaining credits.
-- GET /api/v3/contacts — list contact groups.
+- POST /api/v3/sms/send: send to one number or a comma-separated list.
+- POST /api/v3/sms/estimate: cost a message without sending it.
+- POST /api/v3/sms/campaign: send to a saved contact group.
+- GET /api/v3/sms/{uid}: look up one message by ID.
+- GET /api/v3/sms: list messages, filterable by date, type and direction.
+- GET /api/v3/balance: remaining credits.
+- GET /api/v3/contacts: list contact groups.
 - Full reference: {$base}/docs
-
-## Pages
-- Home: {$base}/
-- API reference: {$base}/docs
-- Create an account: {$base}/register
-- Sign in: {$base}/login
 TEXT;
 
         return response($body)->header('Content-Type', 'text/plain; charset=utf-8');
     }
-
     public function config(): JsonResponse
     {
         $all = Settings::all();

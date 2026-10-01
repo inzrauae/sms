@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 /* ------------------------------------------------------------------ pages */
 
 Route::get('/', [PageController::class, 'home']);
+Route::get('/pricing', [PageController::class, 'pricing']);
 Route::get('/docs', [PageController::class, 'docs']);
 Route::get('/login', [PageController::class, 'authPage']);
 Route::get('/register', [PageController::class, 'authPage']);
